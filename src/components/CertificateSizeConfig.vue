@@ -174,7 +174,7 @@ const heightMm = computed(() => {
       <div class="section-label">快速选择:</div>
       <div class="preset-buttons">
         <button
-          v-for="preset in presetSizes"
+          v-for="preset in presetSizes.slice(0, 4)"
           :key="preset.name"
           class="preset-button"
           :class="{ active: selectedPreset.name === preset.name }"
@@ -184,138 +184,147 @@ const heightMm = computed(() => {
           <div class="preset-desc">{{ preset.description }}</div>
         </button>
       </div>
+      <!-- 自定义单独一行 -->
+      <button
+        class="preset-button custom-preset"
+        :class="{ active: isCustom }"
+        @click="applyPreset(presetSizes[4])"
+      >
+        <div class="preset-name">自定义</div>
+        <div class="preset-desc">自定义尺寸</div>
+      </button>
     </div>
 
-    <!-- 自定义尺寸输入 -->
-    <div class="custom-section">
+    <!-- 自定义尺寸输入（仅在选择自定义时显示） -->
+    <div v-if="isCustom" class="custom-section">
       <div class="section-label">自定义尺寸:</div>
 
-      <div class="size-inputs">
+      <div class="size-inputs-row">
         <!-- 宽度输入 -->
-        <div class="input-group">
-          <label class="input-label">
+        <div class="input-group-inline">
+          <label class="input-label-inline">
             宽度
-            <span class="value-display">
+            <span class="value-display-inline">
               {{ certificateSize.width }}px / {{ widthMm }}mm
             </span>
           </label>
 
-          <!-- 像素输入 -->
-          <div class="unit-input-group">
-            <div class="unit-input-label">
-              <span class="unit-badge px">PX</span>
-              <span>像素单位 (屏幕显示)</span>
+          <div class="units-row">
+            <!-- 像素输入 -->
+            <div class="unit-input-group-inline">
+              <div class="unit-input-label">
+                <span class="unit-badge px">PX</span>
+                <span>像素</span>
+              </div>
+              <input
+                type="number"
+                :value="certificateSize.width"
+                @input="updateWidth($event.target.value)"
+                min="400"
+                max="2000"
+                step="1"
+                class="size-input-small"
+              />
+              <input
+                type="range"
+                :value="certificateSize.width"
+                @input="updateWidth($event.target.value)"
+                min="400"
+                max="2000"
+                step="10"
+                class="range-input-small"
+              />
             </div>
-            <input
-              type="number"
-              :value="certificateSize.width"
-              @input="updateWidth($event.target.value)"
-              min="400"
-              max="2000"
-              step="1"
-              class="size-input"
-              placeholder="像素"
-            />
-            <input
-              type="range"
-              :value="certificateSize.width"
-              @input="updateWidth($event.target.value)"
-              min="400"
-              max="2000"
-              step="10"
-              class="range-input"
-            />
-          </div>
 
-          <!-- 毫米输入 -->
-          <div class="unit-input-group">
-            <div class="unit-input-label">
-              <span class="unit-badge mm">MM</span>
-              <span>毫米单位 (打印标准)</span>
+            <!-- 毫米输入 -->
+            <div class="unit-input-group-inline">
+              <div class="unit-input-label">
+                <span class="unit-badge mm">MM</span>
+                <span>毫米</span>
+              </div>
+              <input
+                type="number"
+                :value="widthMm"
+                @input="updateWidthMm($event.target.value)"
+                min="100"
+                max="530"
+                step="1"
+                class="size-input-small"
+              />
+              <input
+                type="range"
+                :value="widthMm"
+                @input="updateWidthMm($event.target.value)"
+                min="100"
+                max="530"
+                step="1"
+                class="range-input-small"
+              />
             </div>
-            <input
-              type="number"
-              :value="widthMm"
-              @input="updateWidthMm($event.target.value)"
-              min="100"
-              max="530"
-              step="1"
-              class="size-input"
-              placeholder="毫米"
-            />
-            <input
-              type="range"
-              :value="widthMm"
-              @input="updateWidthMm($event.target.value)"
-              min="100"
-              max="530"
-              step="1"
-              class="range-input"
-            />
           </div>
         </div>
 
         <!-- 高度输入 -->
-        <div class="input-group">
-          <label class="input-label">
+        <div class="input-group-inline">
+          <label class="input-label-inline">
             高度
-            <span class="value-display">
+            <span class="value-display-inline">
               {{ certificateSize.height }}px / {{ heightMm }}mm
             </span>
           </label>
 
-          <!-- 像素输入 -->
-          <div class="unit-input-group">
-            <div class="unit-input-label">
-              <span class="unit-badge px">PX</span>
-              <span>像素单位 (屏幕显示)</span>
+          <div class="units-row">
+            <!-- 像素输入 -->
+            <div class="unit-input-group-inline">
+              <div class="unit-input-label">
+                <span class="unit-badge px">PX</span>
+                <span>像素</span>
+              </div>
+              <input
+                type="number"
+                :value="certificateSize.height"
+                @input="updateHeight($event.target.value)"
+                min="300"
+                max="1500"
+                step="1"
+                class="size-input-small"
+              />
+              <input
+                type="range"
+                :value="certificateSize.height"
+                @input="updateHeight($event.target.value)"
+                min="300"
+                max="1500"
+                step="10"
+                class="range-input-small"
+              />
             </div>
-            <input
-              type="number"
-              :value="certificateSize.height"
-              @input="updateHeight($event.target.value)"
-              min="300"
-              max="1500"
-              step="1"
-              class="size-input"
-              placeholder="像素"
-            />
-            <input
-              type="range"
-              :value="certificateSize.height"
-              @input="updateHeight($event.target.value)"
-              min="300"
-              max="1500"
-              step="10"
-              class="range-input"
-            />
-          </div>
 
-          <!-- 毫米输入 -->
-          <div class="unit-input-group">
-            <div class="unit-input-label">
-              <span class="unit-badge mm">MM</span>
-              <span>毫米单位 (打印标准)</span>
+            <!-- 毫米输入 -->
+            <div class="unit-input-group-inline">
+              <div class="unit-input-label">
+                <span class="unit-badge mm">MM</span>
+                <span>毫米</span>
+              </div>
+              <input
+                type="number"
+                :value="heightMm"
+                @input="updateHeightMm($event.target.value)"
+                min="80"
+                max="400"
+                step="1"
+                class="size-input-small"
+              />
+              <input
+                type="range"
+                :value="heightMm"
+                @input="updateHeightMm($event.target.value)"
+                min="80"
+                max="400"
+                step="1"
+                class="range-input-small"
+              />
             </div>
-            <input
-              type="number"
-              :value="heightMm"
-              @input="updateHeightMm($event.target.value)"
-              min="80"
-              max="400"
-              step="1"
-              class="size-input"
-              placeholder="毫米"
-            />
-            <input
-              type="range"
-              :value="heightMm"
-              @input="updateHeightMm($event.target.value)"
-              min="80"
-              max="400"
-              step="1"
-              class="range-input"
-            />
           </div>
         </div>
       </div>
@@ -371,18 +380,24 @@ const heightMm = computed(() => {
 
 .preset-buttons {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+  margin-bottom: 8px;
 }
 
 .preset-button {
-  padding: 10px 12px;
+  padding: 10px 8px;
   background-color: #ffffff;
   border: 2px solid #e0e0e0;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.3s ease;
-  text-align: left;
+  text-align: center;
+}
+
+.custom-preset {
+  width: 100%;
+  grid-column: 1 / -1;
 }
 
 .preset-button:hover {
@@ -396,15 +411,16 @@ const heightMm = computed(() => {
 }
 
 .preset-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #2c3e50;
   margin-bottom: 2px;
 }
 
 .preset-desc {
-  font-size: 11px;
+  font-size: 10px;
   color: #7f8c8d;
+  line-height: 1.3;
 }
 
 /* 自定义尺寸 */
@@ -413,30 +429,59 @@ const heightMm = computed(() => {
   border-top: 1px solid #e0e0e0;
 }
 
-.size-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.size-inputs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.unit-input-group {
+.input-group-inline {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
+}
+
+.input-label-inline {
+  font-size: 12px;
+  font-weight: 500;
+  color: #34495e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.value-display-inline {
+  font-size: 11px;
+  color: #7f8c8d;
+  background-color: #e0e0e0;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.units-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.unit-input-group-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
   background-color: #ffffff;
   border-radius: 6px;
   border: 1px solid #e0e0e0;
 }
 
-.unit-input-group:first-of-type {
-  margin-bottom: 0;
+.unit-input-group-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
 }
 
 .unit-input-label {
@@ -465,23 +510,6 @@ const heightMm = computed(() => {
   color: #d35400;
 }
 
-.input-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: #34495e;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.value-display {
-  font-size: 11px;
-  color: #7f8c8d;
-  background-color: #e0e0e0;
-  padding: 2px 6px;
-  border-radius: 3px;
-}
-
 .size-input {
   width: 100%;
   padding: 6px 8px;
@@ -495,9 +523,31 @@ const heightMm = computed(() => {
   border-color: #3498db;
 }
 
+.size-input-small {
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 11px;
+  border: 1px solid #bdc3c7;
+  border-radius: 3px;
+  outline: none;
+}
+
+.size-input-small:focus {
+  border-color: #3498db;
+}
+
 .range-input {
   width: 100%;
   height: 4px;
+  background-color: #d0d3d4;
+  border-radius: 2px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.range-input-small {
+  width: 100%;
+  height: 3px;
   background-color: #d0d3d4;
   border-radius: 2px;
   outline: none;
@@ -517,6 +567,25 @@ const heightMm = computed(() => {
 .range-input::-moz-range-thumb {
   width: 14px;
   height: 14px;
+  background-color: #3498db;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.range-input-small::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background-color: #3498db;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.range-input-small::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
   background-color: #3498db;
   border-radius: 50%;
   cursor: pointer;
@@ -543,5 +612,20 @@ const heightMm = computed(() => {
   font-size: 13px;
   font-weight: 600;
   color: #3498db;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .preset-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .size-inputs-row {
+    grid-template-columns: 1fr;
+  }
+
+  .units-row {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
