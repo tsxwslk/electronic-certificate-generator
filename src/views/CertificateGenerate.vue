@@ -77,7 +77,7 @@ const handleUpdatePosition = (elementKey, position) => {
 }
 
 /**
- * 处理元素选择
+ * 处理元素选择（配置面板内部使用）
  * @param {string} elementKey - 元素键名
  */
 const handleSelectElement = (elementKey) => {
@@ -116,7 +116,7 @@ const handleUpdateCertificateSize = (width, height) => {
     <Drawer
       v-model="isDrawerOpen"
       title="证书配置"
-      width="420px"
+      width="50%"
       @close="closeDrawer"
     >
       <CertificateConfig
@@ -156,7 +156,6 @@ const handleUpdateCertificateSize = (width, height) => {
         :template-state="templateState"
         :get-element-style="getElementStyle"
         :get-certificate-style="getCertificateStyle"
-        @select-element="handleSelectElement"
       />
     </main>
   </div>

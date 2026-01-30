@@ -30,7 +30,7 @@ const props = defineProps({
 })
 
 // 定义 emits
-const emit = defineEmits(['select-element'])
+const emit = defineEmits([])
 
 /**
  * 格式化日期显示
@@ -51,24 +51,6 @@ const formatDate = (dateString) => {
 const isCustomTemplate = computed(() => {
   return props.templateState.templateType === 'custom'
 })
-
-/**
- * 处理元素点击
- * @param {string} elementKey - 元素键名
- * @param {Event} event - 点击事件
- */
-const handleElementClick = (elementKey, event) => {
-  event.stopPropagation()
-  emit('select-element', elementKey)
-}
-
-/**
- * 判断元素是否被选中
- * @param {string} elementKey - 元素键名
- */
-const isElementSelected = (elementKey) => {
-  return props.templateState.selectedElement === elementKey
-}
 
 /**
  * 文字元素配置
@@ -114,7 +96,7 @@ const textElements = [
     <div class="preview-header">
       <h3>证书预览</h3>
       <p class="subtitle">
-        {{ isCustomTemplate ? '自定义模板模式' : '预设模板模式' }} - 点击文字可调整位置
+        {{ isCustomTemplate ? '自定义模板模式' : '预设模板模式' }}
       </p>
     </div>
 
@@ -138,9 +120,7 @@ const textElements = [
             v-for="element in textElements"
             :key="element.key"
             class="text-element"
-            :class="{ selected: isElementSelected(element.key) }"
             :style="getElementStyle(element.key)"
-            @click="handleElementClick(element.key, $event)"
           >
             {{ element.content(certificateData) }}
           </div>
@@ -159,13 +139,8 @@ const textElements = [
             <div
               v-for="element in textElements"
               :key="element.key"
-              class="text-element"
-              :class="[
-                'preset-element',
-                { selected: isElementSelected(element.key) }
-              ]"
+              class="text-element preset-element"
               :style="getElementStyle(element.key)"
-              @click="handleElementClick(element.key, $event)"
             >
               <template v-if="element.key === 'title'">
                 <h1>{{ element.content(certificateData) }}</h1>
@@ -203,23 +178,6 @@ const textElements = [
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- 使用提示 -->
-    <div class="usage-tip">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      >
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="16" x2="12" y2="12"></line>
-        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-      </svg>
-      <span>点击证书上的文字元素，然后在左侧调整位置</span>
     </div>
   </div>
 </template>
@@ -286,20 +244,6 @@ const textElements = [
 
 .text-element {
   position: absolute;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
-}
-
-.text-element:hover {
-  outline: 2px dashed rgba(52, 152, 219, 0.5);
-  outline-offset: 4px;
-}
-
-.text-element.selected {
-  outline: 2px solid #3498db;
-  outline-offset: 4px;
-  background-color: rgba(52, 152, 219, 0.1);
 }
 
 /* 预设模板样式 */
@@ -330,20 +274,6 @@ const textElements = [
 
 .preset-element {
   position: absolute;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
-}
-
-.preset-element:hover {
-  outline: 2px dashed rgba(52, 152, 219, 0.5);
-  outline-offset: 4px;
-}
-
-.preset-element.selected {
-  outline: 2px solid #3498db;
-  outline-offset: 4px;
-  background-color: rgba(52, 152, 219, 0.1);
 }
 
 .preset-element h1 {
@@ -431,23 +361,5 @@ const textElements = [
   font-size: 36px;
   color: #c0392b;
   opacity: 0.8;
-}
-
-/* 使用提示 */
-.usage-tip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 20px;
-  padding: 12px 16px;
-  background-color: #d5f4e6;
-  border-left: 4px solid #27ae60;
-  border-radius: 4px;
-  color: #1e8449;
-  font-size: 13px;
-}
-
-.usage-tip svg {
-  flex-shrink: 0;
 }
 </style>
