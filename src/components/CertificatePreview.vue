@@ -3,8 +3,10 @@
  * 证书预览组件（重构版）
  * 支持新的字段数据结构
  * 动态渲染所有字段（固定字段 + 自定义字段）
+ * 支持导出证书为图片
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import html2canvas from 'html2canvas'
 
 // 定义 props
 const props = defineProps({
@@ -38,6 +40,55 @@ const props = defineProps({
 // 定义 emits
 const emit = defineEmits([])
 
+// 证书元素引用
+const certificateRef = ref(null)
+
+/**
+ * 导出证书为图片
+ * @param {string} format - 图片格式 ('png' | 'jpeg')
+ */
+const exportCertificate = async (format = 'png') => {
+  if (!certificateRef.value) {
+    alert('未找到证书元素')
+    return
+  }
+
+  try {
+    // 显示加载提示
+    const loadingMessage = '正在生成证书图片，请稍候...'
+
+    // 配置 html2canvas 选项
+    const canvas = await html2canvas(certificateRef.value, {
+      scale: 2, // 提高清晰度
+      useCORS: true, // 允许跨域图片
+      allowTaint: true,
+      backgroundColor: null, // 透明背景
+      logging: false // 关闭日志
+    })
+
+    // 转换为图片数据
+    const imageData = canvas.toDataURL(`image/${format}`, 0.95)
+
+    // 创建下载链接
+    const link = document.createElement('a')
+    link.href = imageData
+
+    // 生成文件名（包含时间戳）
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5)
+    link.download = `证书_${timestamp}.${format}`
+
+    // 触发下载
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    alert('证书导出成功！')
+  } catch (error) {
+    console.error('导出证书失败:', error)
+    alert('证书导出失败：' + error.message)
+  }
+}
+
 /**
  * 判断是否使用自定义模板
  */
@@ -68,16 +119,66 @@ const getDisplayText = (field) => {
   <div class="certificate-preview">
     <!-- 预览区域标题 -->
     <div class="preview-header">
-      <h3>证书预览</h3>
-      <p class="subtitle">
-        {{ isCustomTemplate ? '自定义模板模式' : '预设模板模式' }}
-      </p>
+      <div class="header-left">
+        <h3>证书预览</h3>
+        <p class="subtitle">
+          {{ isCustomTemplate ? '自定义模板模式' : '预设模板模式' }}
+        </p>
+      </div>
+      <div class="header-right">
+        <button
+          class="export-button png-button"
+          @click="() => exportCertificate('png')"
+          title="导出为 PNG 格式（推荐，支持透明背景）"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+            ></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>PNG</span>
+        </button>
+        <button
+          class="export-button jpeg-button"
+          @click="() => exportCertificate('jpeg')"
+          title="导出为 JPEG 格式（文件更小，但不支持透明背景）"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+            ></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>JPEG</span>
+        </button>
+      </div>
     </div>
 
     <!-- 证书容器 -->
     <div class="preview-container">
       <!-- 证书主体 -->
-      <div class="certificate" :style="certificateStyle">
+      <div
+        ref="certificateRef"
+        class="certificate"
+        :style="certificateStyle"
+      >
         <!-- 自定义模板 -->
         <div
           v-if="isCustomTemplate && templateState.customTemplateImage"
@@ -160,9 +261,12 @@ const getDisplayText = (field) => {
   padding: 16px 20px;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.preview-header h3 {
+.header-left h3 {
   font-size: 18px;
   font-weight: 600;
   color: #2c3e50;
@@ -173,6 +277,50 @@ const getDisplayText = (field) => {
   font-size: 13px;
   color: #7f8c8d;
   margin: 0;
+}
+
+.header-right {
+  display: flex;
+  gap: 8px;
+}
+
+.export-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.png-button {
+  background-color: #27ae60;
+  color: #ffffff;
+}
+
+.png-button:hover {
+  background-color: #229954;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+}
+
+.jpeg-button {
+  background-color: #e67e22;
+  color: #ffffff;
+}
+
+.jpeg-button:hover {
+  background-color: #d35400;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(230, 126, 34, 0.3);
+}
+
+.export-button:active {
+  transform: translateY(0);
 }
 
 .preview-container {
