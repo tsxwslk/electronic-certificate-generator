@@ -22,9 +22,9 @@ const props = defineProps({
     type: Function,
     required: true
   },
-  // 获取证书样式的方法
-  getCertificateStyle: {
-    type: Function,
+  // 证书容器样式对象
+  certificateStyle: {
+    type: Object,
     required: true
   }
 })
@@ -103,7 +103,7 @@ const textElements = [
     <!-- 证书容器 -->
     <div class="preview-container">
       <!-- 证书主体 -->
-      <div class="certificate" :style="getCertificateStyle()">
+      <div class="certificate" :style="certificateStyle">
         <!-- 自定义模板背景 -->
         <div
           v-if="isCustomTemplate && templateState.customTemplateImage"

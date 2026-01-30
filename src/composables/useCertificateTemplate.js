@@ -69,15 +69,22 @@ export function useCertificateTemplate() {
   }
 
   /**
-   * 获取证书容器样式
-   * @returns {Object} CSS 样式对象
+   * 获取证书容器样式（计算属性，确保响应式更新）
    */
-  const getCertificateStyle = () => {
+  const certificateStyle = computed(() => {
     return {
       width: `${templateState.certificateSize.width}px`,
       height: `${templateState.certificateSize.height}px`,
       maxWidth: '100%'
     }
+  })
+
+  /**
+   * 获取证书容器样式（兼容性方法，返回计算属性的值）
+   * @returns {Object} CSS 样式对象
+   */
+  const getCertificateStyle = () => {
+    return certificateStyle.value
   }
 
   /**
@@ -171,6 +178,7 @@ export function useCertificateTemplate() {
     templateState,
     currentPosition,
     isCustomTemplate,
+    certificateStyle,
 
     // 方法
     updatePosition,

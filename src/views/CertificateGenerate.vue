@@ -15,6 +15,7 @@ import { useCertificateTemplate } from '../composables/useCertificateTemplate'
 const { certificateData } = useCertificateData()
 const {
   templateState,
+  certificateStyle,
   updatePosition,
   updateCertificateSize,
   getCertificateStyle,
@@ -157,7 +158,7 @@ const handleUpdateCertificateSize = (width, height) => {
         :certificate-data="certificateData"
         :template-state="templateState"
         :get-element-style="getElementStyle"
-        :get-certificate-style="getCertificateStyle"
+        :certificate-style="certificateStyle"
       />
     </main>
   </div>
