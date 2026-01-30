@@ -88,6 +88,14 @@ const inputType = computed(() => {
 const currentValue = computed(() => {
   return props.field.text || ''
 })
+
+/**
+ * 是否使用 textarea 输入
+ * 自定义字段使用 textarea，固定字段使用 input
+ */
+const useTextarea = computed(() => {
+  return !props.field.isFixed
+})
 </script>
 
 <template>
@@ -96,14 +104,25 @@ const currentValue = computed(() => {
     <div class="field-header">
       <label class="field-label">{{ field.label }}</label>
 
-      <!-- 文本输入 -->
+      <!-- 文本输入 - 固定字段使用 input -->
       <input
+        v-if="!useTextarea"
         :type="inputType"
         :value="currentValue"
         @input="updateText"
         :placeholder="field.placeholder"
         class="field-input"
       />
+
+      <!-- 文本输入 - 自定义字段使用 textarea -->
+      <textarea
+        v-else
+        :value="currentValue"
+        @input="updateText"
+        :placeholder="field.placeholder"
+        class="field-textarea"
+        rows="2"
+      ></textarea>
 
       <!-- 展开/收起按钮 -->
       <button
@@ -113,8 +132,8 @@ const currentValue = computed(() => {
         :title="isExpanded ? '收起配置' : '展开配置'"
       >
         <svg
-          width="16"
-          height="16"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -135,8 +154,8 @@ const currentValue = computed(() => {
         title="删除此项"
       >
         <svg
-          width="16"
-          height="16"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -186,21 +205,25 @@ const currentValue = computed(() => {
 .field-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 6px;
+  padding: 10px 10px 10px 12px;
   background-color: #ffffff;
 }
 
 .field-label {
-  min-width: 80px;
+  min-width: 60px;
   font-size: 13px;
   font-weight: 500;
   color: #34495e;
+  flex-shrink: 0;
+  padding-top: 6px;
+  line-height: 1.4;
 }
 
 .field-input {
   flex: 1;
-  padding: 6px 10px;
+  min-width: 0;
+  padding: 5px 8px;
   font-size: 13px;
   border: 1px solid #bdc3c7;
   border-radius: 4px;
@@ -208,14 +231,31 @@ const currentValue = computed(() => {
   transition: all 0.3s ease;
 }
 
-.field-input:focus {
+.field-textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 13px;
+  border: 1px solid #bdc3c7;
+  border-radius: 4px;
+  outline: none;
+  transition: all 0.3s ease;
+  resize: vertical;
+  min-height: 32px;
+  line-height: 1.4;
+  font-family: inherit;
+}
+
+.field-input:focus,
+.field-textarea:focus {
   border-color: #3498db;
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
 .expand-button {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,8 +285,9 @@ const currentValue = computed(() => {
 }
 
 .delete-button {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -162,9 +162,10 @@ export function useCertificateFields() {
    * @returns {Object} 新添加的字段
    */
   const addCustomField = () => {
+    const currentId = fieldsState.nextCustomId++
     const newField = {
-      id: `custom_${fieldsState.nextCustomId++}`,
-      label: `自定义内容 ${fieldsState.nextCustomId}`,
+      id: `custom_${currentId}`,
+      label: `自定义内容 ${currentId}`,
       text: '',
       placeholder: '请输入内容',
       isFixed: false,

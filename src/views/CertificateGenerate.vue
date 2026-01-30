@@ -171,20 +171,6 @@ const handleAddCustomField = () => {
           @add-custom-field="handleAddCustomField"
         />
       </div>
-
-      <!-- 折叠状态下的快速操作 -->
-      <div v-else class="sidebar-quick-actions">
-        <button
-          class="quick-action-button"
-          @click="handleAddCustomField"
-          title="添加内容"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-        </button>
-      </div>
     </aside>
 
     <!-- 右侧预览区域 -->
@@ -300,35 +286,6 @@ const handleAddCustomField = () => {
 
 .sidebar-content::-webkit-scrollbar-thumb:hover {
   background: #95a5a6;
-}
-
-/* 折叠状态下的快速操作 */
-.sidebar-quick-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 0;
-}
-
-.quick-action-button {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #27ae60;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.quick-action-button:hover {
-  background-color: #229954;
-  transform: scale(1.1);
-  box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
 }
 
 /* 右侧预览区域 */
