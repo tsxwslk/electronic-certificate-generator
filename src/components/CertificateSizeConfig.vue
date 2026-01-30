@@ -2,6 +2,7 @@
 /**
  * 证书尺寸配置组件
  * 用于调整证书的宽度和高度
+ * 支持像素和毫米两种单位
  */
 import { computed } from 'vue'
 
@@ -20,6 +21,32 @@ const props = defineProps({
 
 // 定义 emits
 const emit = defineEmits(['update:certificate-size'])
+
+/**
+ * 单位转换常量
+ * 基于 96 DPI (屏幕显示标准)
+ * 1 inch = 25.4 mm = 96 px
+ */
+const PX_TO_MM = 0.264583 // 1 px = 0.264583 mm
+const MM_TO_PX = 3.7795   // 1 mm = 3.7795 px
+
+/**
+ * 像素转毫米
+ * @param {number} px - 像素值
+ * @returns {number} 毫米值
+ */
+const pxToMm = (px) => {
+  return Math.round(px * PX_TO_MM * 10) / 10
+}
+
+/**
+ * 毫米转像素
+ * @param {number} mm - 毫米值
+ * @returns {number} 像素值
+ */
+const mmToPx = (mm) => {
+  return Math.round(mm * MM_TO_PX)
+}
 
 /**
  * 预设尺寸选项
@@ -83,17 +110,33 @@ const applyPreset = (preset) => {
 }
 
 /**
- * 更新宽度
+ * 更新宽度（像素）
  */
 const updateWidth = (value) => {
   emit('update:certificate-size', Number(value), props.certificateSize.height)
 }
 
 /**
- * 更新高度
+ * 更新高度（像素）
  */
 const updateHeight = (value) => {
   emit('update:certificate-size', props.certificateSize.width, Number(value))
+}
+
+/**
+ * 更新宽度（毫米）
+ */
+const updateWidthMm = (value) => {
+  const pxValue = mmToPx(Number(value))
+  emit('update:certificate-size', pxValue, props.certificateSize.height)
+}
+
+/**
+ * 更新高度（毫米）
+ */
+const updateHeightMm = (value) => {
+  const pxValue = mmToPx(Number(value))
+  emit('update:certificate-size', props.certificateSize.width, pxValue)
 }
 
 /**
@@ -101,6 +144,20 @@ const updateHeight = (value) => {
  */
 const aspectRatio = computed(() => {
   return (props.certificateSize.width / props.certificateSize.height).toFixed(2)
+})
+
+/**
+ * 当前宽度的毫米值
+ */
+const widthMm = computed(() => {
+  return pxToMm(props.certificateSize.width)
+})
+
+/**
+ * 当前高度的毫米值
+ */
+const heightMm = computed(() => {
+  return pxToMm(props.certificateSize.height)
 })
 </script>
 
@@ -131,59 +188,135 @@ const aspectRatio = computed(() => {
 
     <!-- 自定义尺寸输入 -->
     <div class="custom-section">
-      <div class="section-label">自定义尺寸 (像素):</div>
+      <div class="section-label">自定义尺寸:</div>
 
       <div class="size-inputs">
         <!-- 宽度输入 -->
         <div class="input-group">
           <label class="input-label">
             宽度
-            <span class="value-display">{{ certificateSize.width }}px</span>
+            <span class="value-display">
+              {{ certificateSize.width }}px / {{ widthMm }}mm
+            </span>
           </label>
-          <input
-            type="number"
-            :value="certificateSize.width"
-            @input="updateWidth($event.target.value)"
-            min="400"
-            max="2000"
-            step="1"
-            class="size-input"
-          />
-          <input
-            type="range"
-            :value="certificateSize.width"
-            @input="updateWidth($event.target.value)"
-            min="400"
-            max="2000"
-            step="10"
-            class="range-input"
-          />
+
+          <!-- 像素输入 -->
+          <div class="unit-input-group">
+            <div class="unit-input-label">
+              <span class="unit-badge px">PX</span>
+              <span>像素单位 (屏幕显示)</span>
+            </div>
+            <input
+              type="number"
+              :value="certificateSize.width"
+              @input="updateWidth($event.target.value)"
+              min="400"
+              max="2000"
+              step="1"
+              class="size-input"
+              placeholder="像素"
+            />
+            <input
+              type="range"
+              :value="certificateSize.width"
+              @input="updateWidth($event.target.value)"
+              min="400"
+              max="2000"
+              step="10"
+              class="range-input"
+            />
+          </div>
+
+          <!-- 毫米输入 -->
+          <div class="unit-input-group">
+            <div class="unit-input-label">
+              <span class="unit-badge mm">MM</span>
+              <span>毫米单位 (打印标准)</span>
+            </div>
+            <input
+              type="number"
+              :value="widthMm"
+              @input="updateWidthMm($event.target.value)"
+              min="100"
+              max="530"
+              step="1"
+              class="size-input"
+              placeholder="毫米"
+            />
+            <input
+              type="range"
+              :value="widthMm"
+              @input="updateWidthMm($event.target.value)"
+              min="100"
+              max="530"
+              step="1"
+              class="range-input"
+            />
+          </div>
         </div>
 
         <!-- 高度输入 -->
         <div class="input-group">
           <label class="input-label">
             高度
-            <span class="value-display">{{ certificateSize.height }}px</span>
+            <span class="value-display">
+              {{ certificateSize.height }}px / {{ heightMm }}mm
+            </span>
           </label>
-          <input
-            type="number"
-            :value="certificateSize.height"
-            @input="updateHeight($event.target.value)"
-            min="300"
-            max="1500"
-            step="1"
-            class="size-input"
-          />
-          <input
-            type="range"
-            :value="certificateSize.height"
-            @input="updateHeight($event.target.value)"
-            min="300"
-            max="1500"
-            step="10"
-            class="range-input"
-          />
+
+          <!-- 像素输入 -->
+          <div class="unit-input-group">
+            <div class="unit-input-label">
+              <span class="unit-badge px">PX</span>
+              <span>像素单位 (屏幕显示)</span>
+            </div>
+            <input
+              type="number"
+              :value="certificateSize.height"
+              @input="updateHeight($event.target.value)"
+              min="300"
+              max="1500"
+              step="1"
+              class="size-input"
+              placeholder="像素"
+            />
+            <input
+              type="range"
+              :value="certificateSize.height"
+              @input="updateHeight($event.target.value)"
+              min="300"
+              max="1500"
+              step="10"
+              class="range-input"
+            />
+          </div>
+
+          <!-- 毫米输入 -->
+          <div class="unit-input-group">
+            <div class="unit-input-label">
+              <span class="unit-badge mm">MM</span>
+              <span>毫米单位 (打印标准)</span>
+            </div>
+            <input
+              type="number"
+              :value="heightMm"
+              @input="updateHeightMm($event.target.value)"
+              min="80"
+              max="400"
+              step="1"
+              class="size-input"
+              placeholder="毫米"
+            />
+            <input
+              type="range"
+              :value="heightMm"
+              @input="updateHeightMm($event.target.value)"
+              min="80"
+              max="400"
+              step="1"
+              class="range-input"
+            />
+          </div>
         </div>
       </div>
 
@@ -283,13 +416,53 @@ const aspectRatio = computed(() => {
 .size-inputs {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+
+.unit-input-group {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  padding: 10px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.unit-input-group:first-of-type {
+  margin-bottom: 0;
+}
+
+.unit-input-label {
+  font-size: 11px;
+  color: #7f8c8d;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unit-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.unit-badge.px {
+  background-color: #e8f4f8;
+  color: #2980b9;
+}
+
+.unit-badge.mm {
+  background-color: #fef5e7;
+  color: #d35400;
 }
 
 .input-label {

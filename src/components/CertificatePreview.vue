@@ -222,8 +222,6 @@ const textElements = [
 }
 
 .certificate {
-  background-color: #ffffff;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
   position: relative;
   margin: 0 auto;
 }
