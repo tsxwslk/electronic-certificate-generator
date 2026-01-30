@@ -1,0 +1,233 @@
+<script setup>
+/**
+ * 证书生成页面（主容器）
+ * 整合配置组件和预览组件，协调所有功能模块
+ * 使用抽屉式配置面板
+ */
+import { ref } from 'vue'
+import CertificateConfig from '../components/CertificateConfig.vue'
+import CertificatePreview from '../components/CertificatePreview.vue'
+import Drawer from '../components/Drawer.vue'
+import { useCertificateData } from '../composables/useCertificateData'
+import { useCertificateTemplate } from '../composables/useCertificateTemplate'
+
+// 使用 composables 管理状态
+const { certificateData } = useCertificateData()
+const {
+  templateState,
+  updatePosition,
+  updateCertificateSize,
+  getCertificateStyle,
+  setCustomTemplate,
+  usePresetTemplate,
+  selectElement,
+  deselectElement,
+  resetPositions,
+  getElementStyle
+} = useCertificateTemplate()
+
+// 抽屉显示状态
+const isDrawerOpen = ref(false)
+
+/**
+ * 打开配置抽屉
+ */
+const openDrawer = () => {
+  isDrawerOpen.value = true
+}
+
+/**
+ * 关闭配置抽屉
+ */
+const closeDrawer = () => {
+  isDrawerOpen.value = false
+}
+
+/**
+ * 处理选择预设模板
+ */
+const handleSelectPreset = () => {
+  usePresetTemplate()
+  deselectElement()
+}
+
+/**
+ * 处理选择自定义模板
+ */
+const handleSelectCustom = () => {
+  // 仅切换状态，实际上传由 ImageUploader 组件处理
+}
+
+/**
+ * 处理图片上传成功
+ * @param {string} imageUrl - 上传的图片 URL
+ */
+const handleUploadTemplate = (imageUrl) => {
+  setCustomTemplate(imageUrl)
+  deselectElement()
+}
+
+/**
+ * 处理位置更新
+ * @param {string} elementKey - 元素键名
+ * @param {Object} position - 新的位置配置
+ */
+const handleUpdatePosition = (elementKey, position) => {
+  updatePosition(elementKey, position)
+}
+
+/**
+ * 处理元素选择
+ * @param {string} elementKey - 元素键名
+ */
+const handleSelectElement = (elementKey) => {
+  selectElement(elementKey)
+}
+
+/**
+ * 处理重置所有位置
+ */
+const handleResetPositions = () => {
+  resetPositions()
+}
+
+/**
+ * 处理证书数据更新
+ * 使用 Object.assign 更新 reactive 对象
+ * @param {Object} newData - 新的证书数据
+ */
+const handleUpdateCertificateData = (newData) => {
+  Object.assign(certificateData, newData)
+}
+
+/**
+ * 处理证书尺寸更新
+ * @param {number} width - 宽度（px）
+ * @param {number} height - 高度（px）
+ */
+const handleUpdateCertificateSize = (width, height) => {
+  updateCertificateSize(width, height)
+}
+</script>
+
+<template>
+  <div class="certificate-generate">
+    <!-- 配置抽屉 -->
+    <Drawer
+      v-model="isDrawerOpen"
+      title="证书配置"
+      width="420px"
+      @close="closeDrawer"
+    >
+      <CertificateConfig
+        :model-value="certificateData"
+        @update:model-value="handleUpdateCertificateData"
+        :template-state="templateState"
+        @select-preset="handleSelectPreset"
+        @select-custom="handleSelectCustom"
+        @upload-template="handleUploadTemplate"
+        @update-position="handleUpdatePosition"
+        @update-certificate-size="handleUpdateCertificateSize"
+        @select-element="handleSelectElement"
+        @reset-positions="handleResetPositions"
+      />
+    </Drawer>
+
+    <!-- 浮动触发按钮 -->
+    <button class="config-trigger" @click="openDrawer" title="打开配置">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- 证书预览区域（占据整个空间） -->
+    <main class="preview-section">
+      <CertificatePreview
+        :certificate-data="certificateData"
+        :template-state="templateState"
+        :get-element-style="getElementStyle"
+        :get-certificate-style="getCertificateStyle"
+        @select-element="handleSelectElement"
+      />
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.certificate-generate {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 浮动触发按钮 */
+.config-trigger {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  background-color: #3498db;
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+.config-trigger:hover {
+  background-color: #2980b9;
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(52, 152, 219, 0.5);
+}
+
+.config-trigger:active {
+  transform: scale(0.95);
+}
+
+.config-trigger svg {
+  transition: transform 0.3s ease;
+}
+
+.config-trigger:hover svg {
+  transform: rotate(90deg);
+}
+
+/* 预览区域 - 占据整个空间 */
+.preview-section {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background-color: #f5f5f5;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .config-trigger {
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .config-trigger svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+</style>

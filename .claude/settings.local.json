@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(if not exist \"D:\\\\个人代码\\\\ElectronicCertificateGenerator\\\\electronic-certificate-generator\\\\src\\\\views\" mkdir \"D:\\\\个人代码\\\\ElectronicCertificateGenerator\\\\electronic-certificate-generator\\\\src\\\\views\")"
+    ]
+  }
+}
