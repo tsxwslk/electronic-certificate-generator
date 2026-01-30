@@ -119,19 +119,16 @@ const getDisplayText = (field) => {
               <template v-if="field.id === 'title'">
                 <h1>{{ getDisplayText(field) }}</h1>
               </template>
-              <template v-else-if="field.id === 'recipientName'">
-                <h2>{{ getDisplayText(field) }}</h2>
-              </template>
               <template v-else-if="field.id === 'completionDate'">
                 <p>
-                  <span class="date-label">完成日期：</span>
+                  <span class="date-label"></span>
                   <span class="date-value">{{ getDisplayText(field) }}</span>
                 </p>
               </template>
               <template v-else-if="field.id === 'organization'">
                 <div class="organization-seal">
                   <p class="organization-name">{{ getDisplayText(field) }}</p>
-                  <div class="seal">★</div>
+                  <!-- <div class="seal">★</div> -->
                 </div>
               </template>
               <template v-else>

@@ -4,10 +4,11 @@
  * 集成模板选择、尺寸配置和字段配置
  * 使用新的字段管理系统，每个字段独立配置
  */
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import CertificateSizeConfig from './CertificateSizeConfig.vue'
 import TemplateSelector from './TemplateSelector.vue'
 import FieldConfig from './FieldConfig.vue'
+import { exportConfig, importConfig, applyImportedConfig } from '../composables/useConfigImportExport'
 
 // 定义 props
 const props = defineProps({
@@ -34,8 +35,12 @@ const emit = defineEmits([
   'update-field-position',
   'update-field-style',
   'delete-field',
-  'add-custom-field'
+  'add-custom-field',
+  'import-config'
 ])
+
+// 隐藏的文件输入框引用
+const fileInput = ref(null)
 
 /**
  * 选择预设模板
@@ -99,10 +104,108 @@ const handleDeleteField = (fieldId) => {
 const handleAddCustomField = () => {
   emit('add-custom-field')
 }
+
+/**
+ * 导出配置
+ */
+const handleExportConfig = () => {
+  const result = exportConfig(null, props.templateState, props.fields)
+  if (result.success) {
+    alert('配置导出成功！')
+  } else {
+    alert('配置导出失败：' + result.message)
+  }
+}
+
+/**
+ * 触发文件选择对话框
+ */
+const triggerFileSelect = () => {
+  fileInput.value?.click()
+}
+
+/**
+ * 处理文件选择
+ * @param {Event} event - 文件输入事件
+ */
+const handleFileSelect = async (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  try {
+    // 导入配置
+    const result = await importConfig(file)
+
+    if (result.success) {
+      // 触发配置应用事件
+      emit('import-config', result.data)
+      alert('配置导入成功！')
+    } else {
+      alert('配置导入失败：' + result.message)
+    }
+  } catch (error) {
+    alert('配置导入失败：' + error.message)
+  }
+
+  // 清空输入，允许重复选择同一文件
+  event.target.value = ''
+}
 </script>
 
 <template>
   <div class="certificate-config">
+    <!-- 隐藏的文件输入框（用于导入配置） -->
+    <input
+      ref="fileInput"
+      type="file"
+      accept="application/json,.json"
+      @change="handleFileSelect"
+      style="display: none"
+    />
+
+    <!-- 配置操作按钮栏 -->
+    <div class="config-actions">
+      <button
+        class="action-button export-button"
+        @click="handleExportConfig"
+        title="导出配置为 JSON 文件"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>导出配置</span>
+      </button>
+
+      <button
+        class="action-button import-button"
+        @click="triggerFileSelect"
+        title="从 JSON 文件导入配置"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 4 7 8"></polyline>
+          <line x1="12" y1="4" x2="12" y2="16"></line>
+        </svg>
+        <span>导入配置</span>
+      </button>
+    </div>
+
     <!-- 证书尺寸配置 -->
     <CertificateSizeConfig
       :certificate-size="templateState.certificateSize"
@@ -166,6 +269,53 @@ const handleAddCustomField = () => {
   padding: 16px;
   background-color: #ffffff;
   overflow-y: auto;
+}
+
+.config-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #ecf0f1;
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.export-button {
+  background-color: #9b59b6;
+  color: #ffffff;
+}
+
+.export-button:hover {
+  background-color: #8e44ad;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(155, 89, 182, 0.3);
+}
+
+.import-button {
+  background-color: #3498db;
+  color: #ffffff;
+}
+
+.import-button:hover {
+  background-color: #2980b9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+
+.action-button:active {
+  transform: translateY(0);
 }
 
 .content-section {

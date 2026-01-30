@@ -214,7 +214,7 @@ const heightMm = computed(() => {
             <div class="unit-input-group-inline">
               <div class="unit-input-label">
                 <span class="unit-badge px">PX</span>
-                <span>像素</span>
+                <!-- <span>像素</span> -->
               </div>
               <input
                 type="number"
@@ -240,7 +240,7 @@ const heightMm = computed(() => {
             <div class="unit-input-group-inline">
               <div class="unit-input-label">
                 <span class="unit-badge mm">MM</span>
-                <span>毫米</span>
+                <!-- <span>毫米</span> -->
               </div>
               <input
                 type="number"
@@ -278,7 +278,7 @@ const heightMm = computed(() => {
             <div class="unit-input-group-inline">
               <div class="unit-input-label">
                 <span class="unit-badge px">PX</span>
-                <span>像素</span>
+                <!-- <span>像素</span> -->
               </div>
               <input
                 type="number"
@@ -304,7 +304,7 @@ const heightMm = computed(() => {
             <div class="unit-input-group-inline">
               <div class="unit-input-label">
                 <span class="unit-badge mm">MM</span>
-                <span>毫米</span>
+                <!-- <span>毫米</span> -->
               </div>
               <input
                 type="number"

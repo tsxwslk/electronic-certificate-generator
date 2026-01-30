@@ -16,7 +16,9 @@ const props = defineProps({
       fontFamily: 'Microsoft YaHei',
       color: '#2c3e50',
       fontWeight: 'normal',
-      fontStyle: 'normal'
+      fontStyle: 'normal',
+      width: 'auto',
+      textIndent: 0
     })
   }
 })
@@ -185,6 +187,84 @@ const currentFontFamilyLabel = computed(() => {
         </div>
       </div>
     </div>
+
+    <!-- 宽度配置 -->
+    <div class="style-item">
+      <label class="style-label">
+        宽度
+        <span class="value-badge">{{ style.width || 'auto' }}</span>
+      </label>
+      <div class="style-value">
+        <div class="button-group">
+          <button
+            class="style-button"
+            :class="{ active: !style.width || style.width === 'auto' }"
+            @click="updateStyle('width', 'auto')"
+          >
+            自动
+          </button>
+          <button
+            class="style-button"
+            :class="{ active: style.width === 'fit-content' }"
+            @click="updateStyle('width', 'fit-content')"
+          >
+            适应内容
+          </button>
+        </div>
+        <input
+          type="number"
+          :value="style.width && style.width !== 'auto' && style.width !== 'fit-content' ? parseInt(style.width) : ''"
+          @input="updateStyle('width', $event.target.value ? `${$event.target.value}px` : 'auto')"
+          placeholder="自定义px"
+          class="style-number-small"
+          min="100"
+          max="2000"
+        />
+      </div>
+    </div>
+
+    <!-- 首行缩进配置 -->
+    <div class="style-item">
+      <label class="style-label">
+        首行缩进
+        <span class="value-badge">{{ style.textIndent }}px</span>
+      </label>
+      <div class="style-value">
+        <input
+          type="range"
+          :value="style.textIndent || 0"
+          @input="updateStyle('textIndent', Number($event.target.value))"
+          min="0"
+          max="100"
+          step="2"
+          class="style-slider"
+        />
+        <input
+          type="number"
+          :value="style.textIndent || 0"
+          @input="updateStyle('textIndent', Number($event.target.value))"
+          min="0"
+          max="100"
+          step="2"
+          class="style-number"
+        />
+        <div class="button-group">
+          <button
+            class="style-button-small"
+            @click="updateStyle('textIndent', 0)"
+          >
+            无
+          </button>
+          <button
+            class="style-button-small"
+            :class="{ active: style.textIndent === 32 }"
+            @click="updateStyle('textIndent', 32)"
+          >
+            2字符
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -294,6 +374,20 @@ const currentFontFamilyLabel = computed(() => {
   border-color: #3498db;
 }
 
+.style-number-small {
+  width: 70px;
+  padding: 4px 6px;
+  font-size: 11px;
+  border: 1px solid #bdc3c7;
+  border-radius: 3px;
+  text-align: center;
+  outline: none;
+}
+
+.style-number-small:focus {
+  border-color: #3498db;
+}
+
 .color-picker {
   width: 32px;
   height: 28px;
@@ -351,6 +445,29 @@ const currentFontFamilyLabel = computed(() => {
 }
 
 .style-button.active {
+  background-color: #3498db;
+  color: #ffffff;
+  border-color: #2980b9;
+}
+
+.style-button-small {
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #7f8c8d;
+  background-color: #ecf0f1;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.style-button-small:hover {
+  background-color: #d0d3d4;
+  color: #2c3e50;
+}
+
+.style-button-small.active {
   background-color: #3498db;
   color: #ffffff;
   border-color: #2980b9;

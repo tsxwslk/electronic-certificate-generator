@@ -124,6 +124,63 @@ const handleDeleteField = (fieldId) => {
 const handleAddCustomField = () => {
   addCustomField()
 }
+
+/**
+ * 处理导入配置
+ * @param {Object} configData - 导入的配置数据
+ */
+const handleImportConfig = (configData) => {
+  try {
+    // 应用模板配置
+    if (configData.template) {
+      // 设置模板类型
+      if (configData.template.type === 'custom' && configData.template.customImage) {
+        setCustomTemplate(configData.template.customImage)
+      } else {
+        templateState.templateType = configData.template.type
+      }
+
+      // 应用证书尺寸
+      if (configData.template.size) {
+        updateCertificateSize(
+          configData.template.size.width,
+          configData.template.size.height
+        )
+      }
+    }
+
+    // 应用字段配置
+    if (configData.fields && Array.isArray(configData.fields)) {
+      // 清空现有字段并导入新字段
+      fieldsState.fields = configData.fields.map(field => ({
+        id: field.id,
+        label: field.label,
+        text: field.text || '',
+        placeholder: field.placeholder || '',
+        isFixed: field.isFixed,
+        position: { ...field.position },
+        style: { ...field.style }
+      }))
+
+      // 更新下一个自定义字段ID，避免ID冲突
+      const customFields = configData.fields.filter(f => !f.isFixed)
+      if (customFields.length > 0) {
+        const maxId = customFields.reduce((max, field) => {
+          const match = field.id.match(/custom_(\d+)/)
+          if (match) {
+            const num = parseInt(match[1])
+            return num > max ? num : max
+          }
+          return max
+        }, 0)
+        fieldsState.nextCustomId = maxId + 1
+      }
+    }
+  } catch (error) {
+    console.error('应用导入配置失败:', error)
+    alert('应用导入配置失败：' + error.message)
+  }
+}
 </script>
 
 <template>
@@ -169,6 +226,7 @@ const handleAddCustomField = () => {
           @update-field-style="handleUpdateFieldStyle"
           @delete-field="handleDeleteField"
           @add-custom-field="handleAddCustomField"
+          @import-config="handleImportConfig"
         />
       </div>
     </aside>

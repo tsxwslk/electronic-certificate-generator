@@ -24,7 +24,9 @@ const defaultFieldConfig = {
     fontFamily: 'Microsoft YaHei',
     color: '#2c3e50',
     fontWeight: 'normal',
-    fontStyle: 'normal'
+    fontStyle: 'normal',
+    width: 'auto',
+    textIndent: 0
   }
 }
 
@@ -41,24 +43,14 @@ const fixedFieldsDefaults = {
     position: { top: 15, left: 50 },
     style: { fontSize: 42, fontFamily: 'Georgia', color: '#8b7355', fontWeight: 'bold' }
   },
-  recipientName: {
-    id: 'recipientName',
-    label: '获得者姓名',
-    text: '',
-    placeholder: '请输入获得者姓名',
-    isFixed: true,
-    ...defaultFieldConfig,
-    position: { top: 35, left: 50 },
-    style: { fontSize: 36, color: '#2c3e50', fontWeight: '600' }
-  },
   completionDate: {
     id: 'completionDate',
-    label: '完成日期',
+    label: '签发日期',
     text: '',
     placeholder: 'YYYY年MM月DD日',
     isFixed: true,
     ...defaultFieldConfig,
-    position: { top: 65, left: 50 },
+    position: { top: 72, left: 75 },
     style: { fontSize: 16, color: '#5a4a3a' }
   },
   organization: {
@@ -171,7 +163,10 @@ export function useCertificateFields() {
       isFixed: false,
       ...defaultFieldConfig,
       position: { ...defaultFieldConfig.position },
-      style: { ...defaultFieldConfig.style }
+      style: {
+        ...defaultFieldConfig.style,
+        textIndent: 32  // 自定义内容默认首行缩进两个字符
+      }
     }
 
     fieldsState.fields.push(newField)
@@ -250,7 +245,9 @@ export function useCertificateFields() {
       fontFamily: field.style.fontFamily,
       color: field.style.color,
       fontWeight: field.style.fontWeight,
-      fontStyle: field.style.fontStyle
+      fontStyle: field.style.fontStyle,
+      width: field.style.width || 'auto',
+      textIndent: field.style.textIndent ? `${field.style.textIndent}px` : '0'
     }
   }
 
