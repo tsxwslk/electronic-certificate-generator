@@ -6,7 +6,6 @@
 import { ref, watch, computed } from 'vue'
 import CertificateSizeConfig from './CertificateSizeConfig.vue'
 import TemplateSelector from './TemplateSelector.vue'
-import ImageUploader from './ImageUploader.vue'
 import PositionControl from './PositionControl.vue'
 
 // 定义 props
@@ -38,9 +37,6 @@ const emit = defineEmits([
 
 // 本地表单数据
 const formData = ref({ ...props.modelValue })
-
-// 显示图片上传器
-const showUploader = ref(false)
 
 // 监听表单数据变化
 watch(
@@ -90,23 +86,20 @@ const elementLabels = {
  */
 const handleSelectPreset = () => {
   emit('select-preset')
-  showUploader.value = false
 }
 
 /**
- * 选择自定义模板（显示上传器）
+ * 选择自定义模板
  */
 const handleSelectCustom = () => {
   emit('select-custom')
-  showUploader.value = true
 }
 
 /**
  * 处理图片上传成功
  */
-const handleUploadSuccess = (imageUrl) => {
+const handleUploadTemplate = (imageUrl) => {
   emit('upload-template', imageUrl)
-  showUploader.value = false
 }
 
 /**
@@ -153,12 +146,7 @@ const currentPosition = computed(() => {
       :custom-template-image="templateState.customTemplateImage"
       @select-preset="handleSelectPreset"
       @select-custom="handleSelectCustom"
-    />
-
-    <!-- 图片上传器（仅在选择自定义模板时显示） -->
-    <ImageUploader
-      v-if="showUploader"
-      @upload-success="handleUploadSuccess"
+      @upload-template="handleUploadTemplate"
     />
 
     <!-- 配置面板标题 -->

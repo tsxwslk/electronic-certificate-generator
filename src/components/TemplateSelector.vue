@@ -1,9 +1,9 @@
 <script setup>
 /**
  * 模板选择器组件
- * 用于在预设模板和自定义模板之间切换
+ * 用于在预设模板和自定义模板之间切换，并集成图片上传功能
  */
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 
 // 定义 props
 const props = defineProps({
@@ -21,12 +21,36 @@ const props = defineProps({
 })
 
 // 定义 emits
-const emit = defineEmits(['select-preset', 'select-custom'])
+const emit = defineEmits(['select-preset', 'select-custom', 'upload-template'])
+
+/**
+ * 文件输入引用
+ */
+const fileInput = ref(null)
+
+/**
+ * 上传状态
+ */
+const uploadState = ref({
+  uploading: false,
+  error: null
+})
 
 /**
  * 计算属性 - 当前是否为自定义模板
  */
 const isCustom = computed(() => props.templateType === 'custom')
+
+/**
+ * 获取当前选中模板的预览图
+ */
+const currentPreviewImage = computed(() => {
+  if (isCustom.value && props.customTemplateImage) {
+    return props.customTemplateImage
+  }
+  // 预设模板或未上传图片时使用占位图
+  return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQyNCIgZmlsbD0iI2ZmZmFmMCIvPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSI0MDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhiNzM1NSIgc3Ryb2tlLXdpZHRoPSI4Ii8+PHRleHQgeD0iMTUwIiB5PSI2MCIgZm9udC1zaXplPSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzhiNzM1NSIgZm9udC13ZWlnaHQ9ImJvbGQiPuaXoDwvdGV4dD48L3N2Zz4='
+})
 
 /**
  * 选择预设模板
@@ -36,11 +60,79 @@ const selectPreset = () => {
 }
 
 /**
- * 触发自定义模板上传
- * 这里只触发事件，具体的上传逻辑由父组件处理
+ * 触发自定义模板选择
  */
-const triggerCustomUpload = () => {
+const selectCustom = () => {
   emit('select-custom')
+}
+
+/**
+ * 触发文件选择对话框
+ */
+const triggerFileSelect = () => {
+  fileInput.value?.click()
+}
+
+/**
+ * 处理文件选择
+ * @param {Event} event - 文件输入事件
+ */
+const handleFileSelect = async (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  // 验证文件类型
+  if (!file.type.startsWith('image/')) {
+    uploadState.value.error = '请选择图片文件'
+    setTimeout(() => { uploadState.value.error = null }, 3000)
+    return
+  }
+
+  // 验证文件大小（限制为 5MB）
+  const maxSize = 5 * 1024 * 1024
+  if (file.size > maxSize) {
+    uploadState.value.error = '图片大小不能超过 5MB'
+    setTimeout(() => { uploadState.value.error = null }, 3000)
+    return
+  }
+
+  uploadState.value.uploading = true
+  uploadState.value.error = null
+
+  try {
+    // 读取文件并转换为 Data URL
+    const reader = new FileReader()
+
+    reader.onload = (e) => {
+      const imageUrl = e.target?.result
+      if (imageUrl) {
+        emit('upload-template', imageUrl)
+        uploadState.value.uploading = false
+      }
+    }
+
+    reader.onerror = () => {
+      uploadState.value.error = '图片读取失败'
+      uploadState.value.uploading = false
+      setTimeout(() => { uploadState.value.error = null }, 3000)
+    }
+
+    reader.readAsDataURL(file)
+  } catch (error) {
+    uploadState.value.error = '图片处理失败'
+    uploadState.value.uploading = false
+    setTimeout(() => { uploadState.value.error = null }, 3000)
+  }
+
+  // 清空输入，允许重复选择同一文件
+  event.target.value = ''
+}
+
+/**
+ * 清除错误信息
+ */
+const clearError = () => {
+  uploadState.value.error = null
 }
 </script>
 
@@ -77,7 +169,7 @@ const triggerCustomUpload = () => {
       <div
         class="template-option"
         :class="{ active: isCustom }"
-        @click="triggerCustomUpload"
+        @click="selectCustom"
       >
         <div class="option-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -96,12 +188,62 @@ const triggerCustomUpload = () => {
       </div>
     </div>
 
-    <!-- 自定义模板预览 -->
-    <div v-if="isCustom && customTemplateImage" class="custom-preview">
-      <div class="preview-label">当前模板:</div>
-      <div class="preview-image">
-        <img :src="customTemplateImage" alt="自定义模板" />
+    <!-- 当前模板缩略图预览和上传按钮 -->
+    <div class="template-preview-row">
+      <div class="thumbnail-label">当前模板:</div>
+      <div class="thumbnail-image">
+        <img :src="currentPreviewImage" alt="模板预览" />
       </div>
+
+      <!-- 自定义模板上传按钮 -->
+      <button
+        v-if="isCustom"
+        class="upload-button-inline"
+        @click="triggerFileSelect"
+        :disabled="uploadState.uploading"
+        title="选择图片"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>{{ uploadState.uploading ? '上传中...' : '选择图片' }}</span>
+      </button>
+
+      <!-- 隐藏的文件输入 -->
+      <input
+        ref="fileInput"
+        type="file"
+        accept="image/*"
+        @change="handleFileSelect"
+        style="display: none"
+      />
+    </div>
+
+    <!-- 错误提示 -->
+    <div v-if="uploadState.error" class="error-message-inline">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ uploadState.error }}</span>
+      <button class="close-button-inline" @click="clearError">×</button>
     </div>
   </div>
 </template>
@@ -205,29 +347,92 @@ const triggerCustomUpload = () => {
   font-weight: bold;
 }
 
-.custom-preview {
+.template-preview-row {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.preview-label {
+.thumbnail-label {
   font-size: 12px;
   color: #7f8c8d;
-  margin-bottom: 8px;
+  white-space: nowrap;
 }
 
-.preview-image {
-  width: 100%;
-  aspect-ratio: 1.414;
+.thumbnail-image {
+  width: 80px;
+  height: 56px;
   border-radius: 4px;
   overflow: hidden;
   border: 1px solid #e0e0e0;
+  flex-shrink: 0;
 }
 
-.preview-image img {
+.thumbnail-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #f8f9fa;
+}
+
+.upload-button-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: #3498db;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.upload-button-inline:hover:not(:disabled) {
+  background-color: #2980b9;
+}
+
+.upload-button-inline:disabled {
+  background-color: #95a5a6;
+  cursor: not-allowed;
+}
+
+.error-message-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #fadbd8;
+  border-left: 3px solid #e74c3c;
+  border-radius: 4px;
+  color: #c0392b;
+  font-size: 12px;
+  position: relative;
+  margin-top: 8px;
+}
+
+.close-button-inline {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #c0392b;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.close-button-inline:hover {
+  color: #a93226;
 }
 </style>

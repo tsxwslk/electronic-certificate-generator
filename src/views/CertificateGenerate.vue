@@ -55,7 +55,9 @@ const handleSelectPreset = () => {
  * 处理选择自定义模板
  */
 const handleSelectCustom = () => {
-  // 仅切换状态，实际上传由 ImageUploader 组件处理
+  // 切换到自定义模板模式（即使还没有上传图片）
+  templateState.templateType = 'custom'
+  deselectElement()
 }
 
 /**
