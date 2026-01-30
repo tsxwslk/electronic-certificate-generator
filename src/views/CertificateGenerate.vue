@@ -1,18 +1,17 @@
 <script setup>
 /**
- * 证书生成页面（主容器）
+ * 证书生成页面（主容器 - 重构版）
  * 整合配置组件和预览组件，协调所有功能模块
- * 使用抽屉式配置面板
+ * 使用新的字段管理系统
  */
 import { ref } from 'vue'
 import CertificateConfig from '../components/CertificateConfig.vue'
 import CertificatePreview from '../components/CertificatePreview.vue'
 import Drawer from '../components/Drawer.vue'
-import { useCertificateData } from '../composables/useCertificateData'
 import { useCertificateTemplate } from '../composables/useCertificateTemplate'
+import { useCertificateFields } from '../composables/useCertificateFields'
 
 // 使用 composables 管理状态
-const { certificateData } = useCertificateData()
 const {
   templateState,
   certificateStyle,
@@ -21,11 +20,20 @@ const {
   getCertificateStyle,
   setCustomTemplate,
   usePresetTemplate,
-  selectElement,
-  deselectElement,
-  resetPositions,
-  getElementStyle
+  deselectElement
 } = useCertificateTemplate()
+
+const {
+  fieldsState,
+  allFields,
+  updateFieldText,
+  updateFieldPosition,
+  updateFieldStyle,
+  addCustomField,
+  deleteCustomField,
+  getFieldDisplayText,
+  getFieldStyle
+} = useCertificateFields()
 
 // 抽屉显示状态
 const isDrawerOpen = ref(false)
@@ -71,45 +79,54 @@ const handleUploadTemplate = (imageUrl) => {
 }
 
 /**
- * 处理位置更新
- * @param {string} elementKey - 元素键名
- * @param {Object} position - 新的位置配置
- */
-const handleUpdatePosition = (elementKey, position) => {
-  updatePosition(elementKey, position)
-}
-
-/**
- * 处理元素选择（配置面板内部使用）
- * @param {string} elementKey - 元素键名
- */
-const handleSelectElement = (elementKey) => {
-  selectElement(elementKey)
-}
-
-/**
- * 处理重置所有位置
- */
-const handleResetPositions = () => {
-  resetPositions()
-}
-
-/**
- * 处理证书数据更新
- * 使用 Object.assign 更新 reactive 对象
- * @param {Object} newData - 新的证书数据
- */
-const handleUpdateCertificateData = (newData) => {
-  Object.assign(certificateData, newData)
-}
-
-/**
  * 处理证书尺寸更新
  * @param {number} width - 宽度（px）
  * @param {number} height - 高度（px）
  */
 const handleUpdateCertificateSize = (width, height) => {
   updateCertificateSize(width, height)
+}
+
+/**
+ * 处理字段文本更新
+ * @param {string|number} fieldId - 字段ID
+ * @param {string} text - 新文本
+ */
+const handleUpdateFieldText = (fieldId, text) => {
+  updateFieldText(fieldId, text)
+}
+
+/**
+ * 处理字段位置更新
+ * @param {string|number} fieldId - 字段ID
+ * @param {Object} position - 新的位置配置
+ */
+const handleUpdateFieldPosition = (fieldId, position) => {
+  updateFieldPosition(fieldId, position)
+}
+
+/**
+ * 处理字段样式更新
+ * @param {string|number} fieldId - 字段ID
+ * @param {Object} style - 新的样式配置
+ */
+const handleUpdateFieldStyle = (fieldId, style) => {
+  updateFieldStyle(fieldId, style)
+}
+
+/**
+ * 处理删除字段
+ * @param {string|number} fieldId - 字段ID
+ */
+const handleDeleteField = (fieldId) => {
+  deleteCustomField(fieldId)
+}
+
+/**
+ * 处理添加自定义字段
+ */
+const handleAddCustomField = () => {
+  addCustomField()
 }
 </script>
 
@@ -123,16 +140,17 @@ const handleUpdateCertificateSize = (width, height) => {
       @close="closeDrawer"
     >
       <CertificateConfig
-        :model-value="certificateData"
-        @update:model-value="handleUpdateCertificateData"
         :template-state="templateState"
+        :fields="allFields"
         @select-preset="handleSelectPreset"
         @select-custom="handleSelectCustom"
         @upload-template="handleUploadTemplate"
-        @update-position="handleUpdatePosition"
         @update-certificate-size="handleUpdateCertificateSize"
-        @select-element="handleSelectElement"
-        @reset-positions="handleResetPositions"
+        @update-field-text="handleUpdateFieldText"
+        @update-field-position="handleUpdateFieldPosition"
+        @update-field-style="handleUpdateFieldStyle"
+        @delete-field="handleDeleteField"
+        @add-custom-field="handleAddCustomField"
       />
     </Drawer>
 
@@ -155,9 +173,10 @@ const handleUpdateCertificateSize = (width, height) => {
     <!-- 证书预览区域（占据整个空间） -->
     <main class="preview-section">
       <CertificatePreview
-        :certificate-data="certificateData"
+        :fields="allFields"
         :template-state="templateState"
-        :get-element-style="getElementStyle"
+        :get-field-style="getFieldStyle"
+        :get-field-display-text="getFieldDisplayText"
         :certificate-style="certificateStyle"
       />
     </main>

@@ -1,15 +1,16 @@
 <script setup>
 /**
- * 证书预览组件（增强版）
- * 支持预设模板和自定义模板，以及动态文字定位
+ * 证书预览组件（重构版）
+ * 支持新的字段数据结构
+ * 动态渲染所有字段（固定字段 + 自定义字段）
  */
 import { computed } from 'vue'
 
 // 定义 props
 const props = defineProps({
-  // 证书内容数据
-  certificateData: {
-    type: Object,
+  // 证书字段数据
+  fields: {
+    type: Array,
     required: true
   },
   // 模板状态
@@ -17,8 +18,13 @@ const props = defineProps({
     type: Object,
     required: true
   },
-  // 获取元素样式的方法
-  getElementStyle: {
+  // 获取字段样式的方法
+  getFieldStyle: {
+    type: Function,
+    required: true
+  },
+  // 获取字段显示文本的方法
+  getFieldDisplayText: {
     type: Function,
     required: true
   },
@@ -33,19 +39,6 @@ const props = defineProps({
 const emit = defineEmits([])
 
 /**
- * 格式化日期显示
- */
-const formatDate = (dateString) => {
-  if (!dateString) return 'YYYY年MM月DD日'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('zh-CN', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
-
-/**
  * 判断是否使用自定义模板
  */
 const isCustomTemplate = computed(() => {
@@ -53,41 +46,22 @@ const isCustomTemplate = computed(() => {
 })
 
 /**
- * 文字元素配置
- * 定义每个文字元素的显示内容和默认文本
+ * 获取字段的 CSS 样式
+ * @param {Object} field - 字段对象
+ * @returns {Object} CSS 样式对象
  */
-const textElements = [
-  {
-    key: 'title',
-    defaultText: '证书标题',
-    content: (data) => data.title || '证书标题'
-  },
-  {
-    key: 'recipientName',
-    defaultText: '获得者姓名',
-    content: (data) => data.recipientName || '获得者姓名'
-  },
-  {
-    key: 'courseName',
-    defaultText: '课程名称',
-    content: (data) => data.courseName || '课程名称'
-  },
-  {
-    key: 'completionDate',
-    defaultText: 'YYYY年MM月DD日',
-    content: (data) => formatDate(data.completionDate)
-  },
-  {
-    key: 'instructorName',
-    defaultText: '讲师姓名',
-    content: (data) => data.instructorName || '讲师姓名'
-  },
-  {
-    key: 'organization',
-    defaultText: '颁发机构',
-    content: (data) => data.organization || '颁发机构'
-  }
-]
+const getFieldCssStyle = (field) => {
+  return props.getFieldStyle(field)
+}
+
+/**
+ * 获取字段的显示文本
+ * @param {Object} field - 字段对象
+ * @returns {string} 显示文本
+ */
+const getDisplayText = (field) => {
+  return props.getFieldDisplayText(field)
+}
 </script>
 
 <template>
@@ -104,7 +78,7 @@ const textElements = [
     <div class="preview-container">
       <!-- 证书主体 -->
       <div class="certificate" :style="certificateStyle">
-        <!-- 自定义模板背景 -->
+        <!-- 自定义模板 -->
         <div
           v-if="isCustomTemplate && templateState.customTemplateImage"
           class="certificate-custom"
@@ -115,14 +89,14 @@ const textElements = [
             class="custom-background"
           />
 
-          <!-- 动态文字元素 -->
+          <!-- 动态渲染所有字段 -->
           <div
-            v-for="element in textElements"
-            :key="element.key"
+            v-for="field in fields"
+            :key="field.id"
             class="text-element"
-            :style="getElementStyle(element.key)"
+            :style="getFieldCssStyle(field)"
           >
-            {{ element.content(certificateData) }}
+            {{ getDisplayText(field) }}
           </div>
         </div>
 
@@ -135,44 +109,34 @@ const textElements = [
               NO. {{ Math.random().toString(36).substr(2, 9).toUpperCase() }}
             </div>
 
-            <!-- 动态文字元素 -->
+            <!-- 动态渲染所有字段 -->
             <div
-              v-for="element in textElements"
-              :key="element.key"
+              v-for="field in fields"
+              :key="field.id"
               class="text-element preset-element"
-              :style="getElementStyle(element.key)"
+              :style="getFieldCssStyle(field)"
             >
-              <template v-if="element.key === 'title'">
-                <h1>{{ element.content(certificateData) }}</h1>
+              <template v-if="field.id === 'title'">
+                <h1>{{ getDisplayText(field) }}</h1>
               </template>
-              <template v-else-if="element.key === 'recipientName'">
-                <h2>{{ element.content(certificateData) }}</h2>
+              <template v-else-if="field.id === 'recipientName'">
+                <h2>{{ getDisplayText(field) }}</h2>
               </template>
-              <template v-else-if="element.key === 'courseName'">
-                <p>
-                  已顺利完成
-                  <span class="highlight">{{ element.content(certificateData) }}</span>
-                  的学习并通过考核
-                </p>
-              </template>
-              <template v-else-if="element.key === 'completionDate'">
+              <template v-else-if="field.id === 'completionDate'">
                 <p>
                   <span class="date-label">完成日期：</span>
-                  <span class="date-value">{{ element.content(certificateData) }}</span>
+                  <span class="date-value">{{ getDisplayText(field) }}</span>
                 </p>
               </template>
-              <template v-else-if="element.key === 'instructorName'">
-                <div class="signature-item">
-                  <div class="signature-line"></div>
-                  <p class="signature-label">讲师签名</p>
-                  <p class="signature-name">{{ element.content(certificateData) }}</p>
-                </div>
-              </template>
-              <template v-else-if="element.key === 'organization'">
+              <template v-else-if="field.id === 'organization'">
                 <div class="organization-seal">
-                  <p class="organization-name">{{ element.content(certificateData) }}</p>
+                  <p class="organization-name">{{ getDisplayText(field) }}</p>
                   <div class="seal">★</div>
                 </div>
+              </template>
+              <template v-else>
+                <!-- 自定义字段或其他字段 -->
+                <p>{{ getDisplayText(field) }}</p>
               </template>
             </div>
           </div>
@@ -238,10 +202,12 @@ const textElements = [
   width: 100%;
   height: 100%;
   object-fit: contain;
+  background-color: #f8f9fa;
 }
 
 .text-element {
   position: absolute;
+  line-height: 1.5;
 }
 
 /* 预设模板样式 */
@@ -275,30 +241,24 @@ const textElements = [
 }
 
 .preset-element h1 {
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: 8px;
-  font-family: 'Georgia', serif;
+  font-size: inherit;
+  font-weight: inherit;
+  font-family: inherit;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
   margin: 0;
 }
 
 .preset-element h2 {
-  font-size: 36px;
-  font-weight: 600;
+  font-size: inherit;
+  font-weight: inherit;
   margin: 0;
   padding-bottom: 10px;
 }
 
 .preset-element p {
-  font-size: 16px;
+  font-size: inherit;
   line-height: 1.8;
   margin: 0;
-}
-
-.highlight {
-  font-weight: 600;
-  font-size: 18px;
 }
 
 .date-label {
@@ -309,32 +269,6 @@ const textElements = [
   font-weight: 600;
 }
 
-.signature-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.signature-line {
-  width: 180px;
-  height: 2px;
-  background-color: #8b7355;
-  margin-bottom: 8px;
-}
-
-.signature-label {
-  font-size: 14px;
-  color: #7f8c8d;
-  margin: 0;
-}
-
-.signature-name {
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-}
-
 .organization-seal {
   display: flex;
   flex-direction: column;
@@ -343,8 +277,8 @@ const textElements = [
 }
 
 .organization-name {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: inherit;
+  font-weight: inherit;
   margin: 0;
 }
 
