@@ -357,8 +357,11 @@ const getDisplayText = (field) => {
 
 /* 预设模板样式 */
 .certificate-preset {
+  position: relative;
   width: 100%;
   height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 .certificate-border {
@@ -367,7 +370,6 @@ const getDisplayText = (field) => {
   height: 100%;
   padding: 40px;
   border: 8px solid #8b7355;
-  margin: 20px;
   background: linear-gradient(135deg, #fffaf0 0%, #fff5e6 100%);
   box-sizing: border-box;
 }
